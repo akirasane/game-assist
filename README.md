@@ -1,7 +1,11 @@
+![GameAssist](assets/logo.png)
+
 # GameAssist
 
 A light always-on-top overlay for Windows showing FPS, 1% low, frame time, CPU, GPU, VRAM and RAM.
 Nothing is injected into games.
+
+**[Download the latest release](https://github.com/akirasane/game-assist/releases/latest)** (Windows x64)
 
 ## Install
 
@@ -23,6 +27,8 @@ Uninstall from Windows "Installed apps". Your settings in `%APPDATA%\GameAssist`
 The tray icon has layout (full, strip, mini, FPS only), corner, size, panel opacity, readouts and "Start with Windows".
 Below 30 FPS the overlay turns orange.
 
+## Updates
+
 GameAssist looks for a new GitHub release at start and every 6 hours. When there is one, the tray menu shows
 "Update to x.y.z"; choosing it downloads the zip, checks its SHA-256, replaces the files and restarts.
 Nothing is installed until you choose it.
@@ -39,7 +45,10 @@ Put [PresentMon 2.6.1 x64](https://github.com/GameTechDev/PresentMon/releases/ta
 
 Self-test: `dotnet build -c Release`, then `dotnet bin\Release\net10.0-windows\GameAssist.dll --selftest`.
 
-Every push to `main` that passes the self-test publishes a new release.
+Every push to `main` that passes the self-test publishes a new release: `Setup.exe` for installing and a zip that
+the in-app updater uses. Pushes that change only `*.md` files are skipped.
+
+The icon and banner are drawn by `powershell -File assets\logo.ps1`.
 
 ## Third party
 

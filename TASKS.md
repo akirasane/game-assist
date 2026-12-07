@@ -66,3 +66,11 @@ that zip by hand once, then push again and use the tray's "Update to ..." item.
 
 Open: not tried: a real install and uninstall (needs admin). Next step: push (publishes a release with
 Setup.exe), install with it, uninstall from "Installed apps", install again.
+
+## 2026-12-07 — Logo, then README
+
+- [x] Draw `assets\icon.ico` and `assets\logo.png`
+- [x] Use the icon for the exe, tray and Setup window; build and self-test
+- [x] Update README
+
+Open: not seen: the icon in the real tray, taskbar and Start menu.

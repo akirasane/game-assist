@@ -36,7 +36,7 @@ sealed class Overlay : Form
     readonly HardwareMonitor _hardware = new();
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 500 };     // new readings
     readonly System.Windows.Forms.Timer _animation = new() { Interval = 33 };  // runs only while something moves
-    readonly NotifyIcon _tray = new() { Icon = SystemIcons.Information, Text = "GameAssist", Visible = true };
+    readonly NotifyIcon _tray = new() { Icon = Theme.AppIcon(SystemInformation.SmallIconSize), Text = "GameAssist", Visible = true };
     readonly HashSet<int> _warned = new();
     readonly HashSet<int> _rendering = new(); // stays set through loading screens that stop drawing
     string _app = "";                         // foreground process name

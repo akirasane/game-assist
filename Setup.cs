@@ -109,6 +109,7 @@ sealed class SetupForm : Form
     {
         _remove = remove;
         Text = "GameAssist Setup";
+        Icon = Theme.AppIcon(SystemInformation.IconSize);
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
         AutoScaleMode = AutoScaleMode.None;

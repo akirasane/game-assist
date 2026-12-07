@@ -17,6 +17,13 @@ static class Theme
     public static readonly FontFamily Display = Load("Anton-Regular.ttf");
     public static readonly FontFamily Mono = Load("JetBrainsMono-Medium.ttf");
 
+    /// <summary>The logo, at the size closest to <paramref name="size"/>.</summary>
+    public static Icon AppIcon(Size size)
+    {
+        using var stream = typeof(Theme).Assembly.GetManifestResourceStream("icon.ico")!;
+        return new Icon(stream, size);
+    }
+
     [DllImport("gdi32.dll")] static extern IntPtr AddFontMemResourceEx(IntPtr font, int length, IntPtr reserved, out int count);
 
     static FontFamily Load(string file)
