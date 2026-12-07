@@ -46,3 +46,13 @@ Still open: check live FPS in a real game with the new overlay (needs admin).
 - [x] Build, self-test, preview images
 - [x] Commit and push
 - [ ] Check in a real game (admin)
+
+## 2026-12-07 — Auto update from GitHub releases
+
+- [x] Make the repo public (checked history for secrets first)
+- [x] `Updater.cs`: check latest release, verify SHA-256, swap files, roll back on failure, self-test
+- [x] Tray item and notification, restart after install, default version in csproj
+- [x] Build, self-test, README and CLAUDE.md
+
+Open: not tried: a real update of a running installed copy. Next step: push (publishes a release), install
+that zip by hand once, then push again and use the tray's "Update to ..." item.

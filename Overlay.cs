@@ -49,7 +49,12 @@ sealed class Overlay : Form
     bool _low, _sized;
     bool _wanted, _dirty, _moving;
     Point _dragFrom;
-    ToolStripMenuItem _showItem = null!, _moveItem = null!;
+    ToolStripMenuItem _showItem = null!, _moveItem = null!, _updateItem = null!;
+    readonly System.Windows.Forms.Timer _updateTimer = new() { Interval = 6 * 60 * 60 * 1000 };
+    Release? _update;
+
+    /// <summary>An update was installed: start the new copy after this one closes.</summary>
+    public bool Restart { get; private set; }
 
     public Overlay()
     {
@@ -61,6 +66,7 @@ sealed class Overlay : Form
         _tray.DoubleClick += (_, _) => ToggleVisible();
         _timer.Tick += (_, _) => Tick();
         _animation.Tick += (_, _) => Animate();
+        _updateTimer.Tick += (_, _) => CheckForUpdate();
     }
 
     protected override bool ShowWithoutActivation => true;
@@ -94,6 +100,40 @@ sealed class Overlay : Form
         base.OnShown(e);
         Tick();
         _timer.Start();
+        _updateTimer.Start();
+        CheckForUpdate();
+    }
+
+    async void CheckForUpdate()
+    {
+        try
+        {
+            var found = await Updater.Check();
+            if (found == null || found.Version == _update?.Version) return;
+            _update = found;
+            _updateItem.Text = $"UPDATE TO {found.Version}";
+            _updateItem.Visible = true;
+            Notify($"Version {found.Version} is out. Install it from the tray menu.");
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException
+            or KeyNotFoundException or InvalidOperationException) { } // offline or rate limited: the timer tries again
+    }
+
+    async void InstallUpdate()
+    {
+        _updateItem.Enabled = false;
+        try
+        {
+            await Updater.Install(_update!);
+            Restart = true;
+            Close();
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException
+            or UnauthorizedAccessException or InvalidDataException)
+        {
+            _updateItem.Enabled = true;
+            Notify("Update failed: " + e.Message);
+        }
     }
 
     protected override void WndProc(ref Message m)
@@ -366,6 +406,9 @@ sealed class Overlay : Form
         };
         menu.Items.Add(autostart);
 
+        _updateItem = new ToolStripMenuItem("Update", null, (_, _) => InstallUpdate()) { Visible = false };
+        menu.Items.Add(_updateItem);
+
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Close());
         ToolStripManager.Renderer = new MenuTheme(); // submenus follow the global renderer
@@ -401,6 +444,7 @@ sealed class Overlay : Form
     {
         _timer.Stop();
         _animation.Stop();
+        _updateTimer.Stop();
         UnregisterHotKey(Handle, HotkeyShow);
         UnregisterHotKey(Handle, HotkeyMove);
         UnregisterHotKey(Handle, HotkeyApp);

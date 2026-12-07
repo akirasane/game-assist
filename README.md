@@ -20,6 +20,10 @@ Nothing is injected into games.
 The tray icon has layout (full, strip, mini, FPS only), corner, size, panel opacity, readouts and "Start with Windows".
 Below 30 FPS the overlay turns orange.
 
+GameAssist looks for a new GitHub release at start and every 6 hours. When there is one, the tray menu shows
+"Update to x.y.z"; choosing it downloads the zip, checks its SHA-256, replaces the files and restarts.
+Nothing is installed until you choose it.
+
 ## Limits
 
 - True exclusive fullscreen hides every ordinary window. Use borderless in those games.
