@@ -1,0 +1,39 @@
+# GameAssist
+
+A light always-on-top overlay for Windows showing FPS, 1% low, frame time, CPU, GPU, VRAM and RAM.
+Nothing is injected into games.
+
+## Install
+
+1. Install the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64).
+2. Download the zip from the latest release and unzip it into `C:\Program Files\GameAssist`.
+3. Run `GameAssist.exe` and approve the admin prompt (needed to read frame events).
+
+## Use
+
+| Key | Action |
+|-----|--------|
+| `Ctrl+Shift+F9` | Always show / never show in the app in front (use it for windowed games) |
+| `Ctrl+Shift+F10` | Show or hide the overlay |
+| `Ctrl+Shift+F11` | Move the overlay |
+
+The tray icon has corner, size, opacity, readouts and "Start with Windows".
+
+## Limits
+
+- True exclusive fullscreen hides every ordinary window. Use borderless in those games.
+- CPU temperature needs the [PawnIO](https://pawnio.eu) driver.
+
+## Build from source
+
+Put [PresentMon 2.6.1 x64](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1) at
+`vendor\PresentMon.exe`, then run `.\install.ps1` as administrator.
+
+Self-test: `dotnet build -c Release`, then `dotnet bin\Release\net10.0-windows\GameAssist.dll --selftest`.
+
+Every push to `main` that passes the self-test publishes a new release.
+
+## Third party
+
+- [PresentMon](https://github.com/GameTechDev/PresentMon) by Intel, MIT license (included in releases).
+- [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), MPL 2.0.
