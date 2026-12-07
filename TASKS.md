@@ -32,3 +32,17 @@ Optional: install the PawnIO driver (pawnio.eu) to get CPU temperature.
 - [x] CI run passes and release is published
 
 Still open: check live FPS in a real game with the new overlay (needs admin).
+
+## 2026-12-07 — CLAUDE.md system map
+
+- [x] Read docs, source, build and CI files
+- [x] Check build and self-test commands
+- [x] Write CLAUDE.md (not committed)
+
+## 2026-12-07 — Kinetic typography redesign
+
+- [x] Design boards (https://claude.ai/artifact/Taa32cLUUrfbkruXHW9RJ6), D chosen
+- [x] Full, strip, mini, FPS-only layouts, low-FPS and move cards, panel-only opacity, tray menu
+- [x] Build, self-test, preview images
+- [x] Commit and push
+- [ ] Check in a real game (admin)

@@ -7,7 +7,8 @@ sealed class Settings
     public int X { get; set; } = 16;
     public int Y { get; set; } = 16;
     public int FontSize { get; set; } = 11;
-    public double Opacity { get; set; } = 0.8;
+    public double Opacity { get; set; } = 0.65;    // of the panel; text stays solid
+    public OverlayLayout Layout { get; set; } = OverlayLayout.Full;
     public bool Visible { get; set; } = true;
     public bool ShowFps { get; set; } = true;
     public bool ShowCpu { get; set; } = true;
@@ -27,6 +28,7 @@ sealed class Settings
             var s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
             s.FontSize = Math.Clamp(s.FontSize, 8, 32);
             s.Opacity = Math.Clamp(s.Opacity, 0.3, 0.95);
+            if (!Enum.IsDefined(s.Layout)) s.Layout = OverlayLayout.Full;
             s.AppRules = new(s.AppRules ?? new(), StringComparer.OrdinalIgnoreCase);
             return s;
         }

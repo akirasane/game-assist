@@ -13,4 +13,9 @@
     <!-- Intel PresentMon 2.6.1 x64, github.com/GameTechDev/PresentMon (MIT) -->
     <None Include="vendor\PresentMon.exe" Link="PresentMon.exe" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Anton and JetBrains Mono, SIL Open Font License (fonts\*-OFL.txt) -->
+    <EmbeddedResource Include="fonts\*.ttf" LogicalName="%(Filename)%(Extension)" />
+    <None Include="fonts\*-OFL.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

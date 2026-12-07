@@ -41,11 +41,12 @@ sealed class Overlay : Form
     readonly HashSet<int> _rendering = new(); // stays set through loading screens that stop drawing
     string _app = "";                         // foreground process name
     bool _inGame;
-    readonly Queue<float> _history = new();    // FPS, 30 s
     FpsReading? _reading;
-    // Animated values: FPS, CPU, GPU, VRAM, RAM (bars are 0..1).
-    readonly float[] _now = new float[5], _goal = new float[5];
-    float _fade;
+    // Animated bars, 0..1: CPU, GPU, VRAM, RAM.
+    readonly float[] _now = new float[4], _goal = new float[4];
+    string _shown = "", _previous = "";       // FPS digits, for the roll
+    float _fade, _roll = 1, _wipe = 1;
+    bool _low, _sized;
     bool _wanted, _dirty, _moving;
     Point _dragFrom;
     ToolStripMenuItem _showItem = null!, _moveItem = null!;
@@ -124,19 +125,18 @@ sealed class Overlay : Form
 
         _wanted = show;
         _reading = reading;
-        if (reading == null) _history.Clear();
-        else
-        {
-            _history.Enqueue((float)reading.Fps);
-            if (_history.Count > 60) _history.Dequeue();
-        }
+        var digits = reading == null ? "" : ((float)reading.Fps).ToString("0");
+        if (digits != _shown) (_previous, _shown, _roll) = (_shown, digits, 0);
+        // Leaving needs a few FPS more than entering, so the card does not flicker between the two.
+        var low = reading != null && (reading.Fps < 30 || _low && reading.Fps < 35);
+        if (low && !_low) _wipe = 0;
+        _low = low;
 
         var hw = _hardware.Latest;
-        _goal[0] = (float)(reading?.Fps ?? 0);
-        _goal[1] = (hw.CpuLoad ?? 0) / 100;
-        _goal[2] = (hw.GpuLoad ?? 0) / 100;
-        _goal[3] = (hw.VramUsed / hw.VramTotal) ?? 0;
-        _goal[4] = (hw.RamUsed / hw.RamTotal) ?? 0;
+        _goal[0] = (hw.CpuLoad ?? 0) / 100;
+        _goal[1] = (hw.GpuLoad ?? 0) / 100;
+        _goal[2] = (hw.VramUsed / hw.VramTotal) ?? 0;
+        _goal[3] = (hw.RamUsed / hw.RamTotal) ?? 0;
 
         _dirty = true;
         if (_wanted && !Visible) Visible = true; // starts fully transparent, then fades in
@@ -152,11 +152,18 @@ sealed class Overlay : Form
         var moved = _fade != target;
         _fade = Math.Clamp(_fade + (_wanted ? 0.18f : -0.18f), 0, 1);
 
+        if (_roll < 1 || _wipe < 1)
+        {
+            _roll = Math.Min(1, _roll + 0.1f);
+            _wipe = Math.Min(1, _wipe + 0.04f);
+            moved = true;
+        }
+
         for (var i = 0; i < _now.Length; i++)
         {
             var gap = _goal[i] - _now[i];
             if (gap == 0) continue;
-            _now[i] = Math.Abs(gap) < (i == 0 ? 0.5f : 0.005f) ? _goal[i] : _now[i] + gap * 0.25f;
+            _now[i] = Math.Abs(gap) < 0.005f ? _goal[i] : _now[i] + gap * 0.25f;
             moved = true;
         }
 
@@ -174,11 +181,27 @@ sealed class Overlay : Form
         _dirty = false;
         var hw = _hardware.Latest;
         var card = new Card(
-            _reading == null ? null : _now[0], (float)(_reading?.Low1 ?? 0), (float)(_reading?.FrameMs ?? 0),
-            _fps.Error ?? hw.Error, _history.ToArray(), hw, _now[1], _now[2], _now[3], _now[4],
-            _settings.ShowFps, _settings.ShowCpu, _settings.ShowGpu, _settings.ShowRam, _moving);
+            (float?)_reading?.Fps, (float)(_reading?.Low1 ?? 0), (float)(_reading?.FrameMs ?? 0),
+            _fps.Error ?? hw.Error, hw, _now[0], _now[1], _now[2], _now[3],
+            _settings.ShowFps, _settings.ShowCpu, _settings.ShowGpu, _settings.ShowRam, _moving,
+            _settings.Layout, (float)_settings.Opacity, _low, _previous, _roll, _wipe);
         using var bitmap = Renderer.Draw(card, _settings.FontSize / 11f * DeviceDpi / 96f);
-        Present(bitmap, (byte)(255 * _settings.Opacity * _fade));
+        KeepAnchored(bitmap.Size);
+        Present(bitmap, (byte)(255 * _fade));
+    }
+
+    /// <summary>When the card changes size, the side nearest the screen edge stays where it is.</summary>
+    void KeepAnchored(Size size)
+    {
+        if (_sized && size != Size)
+        {
+            var area = Screen.FromHandle(Handle).Bounds;
+            Location = new Point(
+                Left + Width / 2 > area.Left + area.Width / 2 ? Right - size.Width : Left,
+                Top + Height / 2 > area.Top + area.Height / 2 ? Bottom - size.Height : Top);
+        }
+        Size = size;
+        _sized = true;
     }
 
     /// <summary>Hands Windows a bitmap with per-pixel transparency, which normal painting cannot do.</summary>
@@ -258,8 +281,10 @@ sealed class Overlay : Form
         if (_moving && !_settings.Visible) ToggleVisible();
         _moveItem.Checked = _moving;
         UpdateStyles();
-        if (!_moving) SavePosition();
         Tick();
+        if (_moving) return;
+        Render(); // save where the real card sits, not the move card
+        SavePosition();
     }
 
     void SavePosition()
@@ -276,7 +301,7 @@ sealed class Overlay : Form
         _moveItem = new ToolStripMenuItem("Move overlay", null, (_, _) => ToggleMove())
             { ShortcutKeyDisplayString = "Ctrl+Shift+F11" };
         var onlyGames = new ToolStripMenuItem("Show only in games")
-            { Checked = _settings.OnlyInGames, CheckOnClick = true, ShortcutKeyDisplayString = "Ctrl+Shift+F9 marks an app" };
+            { Checked = _settings.OnlyInGames, CheckOnClick = true, ShortcutKeyDisplayString = "Ctrl+Shift+F9" };
         onlyGames.CheckedChanged += (_, _) => { _settings.OnlyInGames = onlyGames.Checked; _settings.Save(); Tick(); };
         menu.Items.AddRange([_showItem, onlyGames, _moveItem]);
 
@@ -288,18 +313,25 @@ sealed class Overlay : Form
                 s.StartsWith("Top") ? area.Top + 16 : area.Bottom - Height - 16);
             SavePosition();
         }));
+        menu.Items.Add(Choices("Layout", Enum.GetValues<OverlayLayout>(),
+            s => s == OverlayLayout.FpsOnly ? "FPS only" : s.ToString(), s =>
+        {
+            _settings.Layout = s;
+            _settings.Save();
+            Tick();
+        }, () => _settings.Layout));
         menu.Items.Add(Choices("Size", new[] { 9, 11, 14, 18 }, s => s * 100 / 11 + "%", s =>
         {
             _settings.FontSize = s;
             _settings.Save();
             Tick();
-        }));
+        }, () => _settings.FontSize));
         menu.Items.Add(Choices("Opacity", new[] { 50, 65, 80, 95 }, s => s + "%", s =>
         {
             _settings.Opacity = s / 100.0;
             _settings.Save();
             Tick();
-        }));
+        }, () => (int)Math.Round(_settings.Opacity * 100)));
 
         var show = new ToolStripMenuItem("Readouts");
         void Toggle(string name, bool on, Action<bool> set)
@@ -336,13 +368,23 @@ sealed class Overlay : Form
 
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Exit", null, (_, _) => Close());
+        ToolStripManager.Renderer = new MenuTheme(); // submenus follow the global renderer
+        MenuTheme.Apply(menu.Items);
+        menu.MinimumSize = new Size(LogicalToDeviceUnits(300), 0);
         return menu;
     }
 
-    static ToolStripMenuItem Choices<T>(string title, T[] values, Func<T, string> label, Action<T> pick)
+    static ToolStripMenuItem Choices<T>(string title, T[] values, Func<T, string> label, Action<T> pick,
+        Func<T>? current = null)
     {
         var parent = new ToolStripMenuItem(title);
         foreach (var v in values) parent.DropDownItems.Add(label(v), null, (_, _) => pick(v));
+        if (current != null)
+            parent.DropDownOpening += (_, _) =>
+            {
+                for (var i = 0; i < values.Length; i++)
+                    ((ToolStripMenuItem)parent.DropDownItems[i]).Checked = Equals(values[i], current());
+            };
         return parent;
     }
 

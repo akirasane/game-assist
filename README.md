@@ -17,7 +17,8 @@ Nothing is injected into games.
 | `Ctrl+Shift+F10` | Show or hide the overlay |
 | `Ctrl+Shift+F11` | Move the overlay |
 
-The tray icon has corner, size, opacity, readouts and "Start with Windows".
+The tray icon has layout (full, strip, mini, FPS only), corner, size, panel opacity, readouts and "Start with Windows".
+Below 30 FPS the overlay turns orange.
 
 ## Limits
 
@@ -37,3 +38,4 @@ Every push to `main` that passes the self-test publishes a new release.
 
 - [PresentMon](https://github.com/GameTechDev/PresentMon) by Intel, MIT license (included in releases).
 - [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor), MPL 2.0.
+- [Anton](https://github.com/googlefonts/AntonFont) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) fonts, SIL Open Font License.
