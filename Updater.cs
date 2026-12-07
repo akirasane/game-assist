@@ -30,10 +30,13 @@ static class Updater
     }
 
     // Kept in memory: a temp file could be swapped between the hash check and the unpack, and we run as admin.
-    public static async Task Install(Release release) =>
+    public static async Task Install(Release release)
+    {
         Unpack(await Http.GetByteArrayAsync(release.Url), release.Sha256, AppContext.BaseDirectory);
+        Setup.SetVersion(release.Version);
+    }
 
-    static void Unpack(byte[] zip, string sha256, string folder)
+    public static void Unpack(byte[] zip, string sha256, string folder)
     {
         if (!Convert.ToHexString(SHA256.HashData(zip)).Equals(sha256, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("the download does not match the release checksum");

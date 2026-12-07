@@ -56,3 +56,13 @@ Still open: check live FPS in a real game with the new overlay (needs admin).
 
 Open: not tried: a real update of a running installed copy. Next step: push (publishes a release), install
 that zip by hand once, then push again and use the tray's "Update to ..." item.
+
+## 2026-12-07 — Installer in the kinetic style
+
+- [x] `Setup.cs`: themed window to install and uninstall (Program Files, shortcut, Installed apps entry)
+- [x] Embed the zip as payload, CI builds and releases `Setup.exe`
+- [x] Build, self-test, preview image, local single-file Setup build
+- [x] README and CLAUDE.md
+
+Open: not tried: a real install and uninstall (needs admin). Next step: push (publishes a release with
+Setup.exe), install with it, uninstall from "Installed apps", install again.

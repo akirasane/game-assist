@@ -41,9 +41,11 @@ sealed class FpsMonitor : IDisposable
         _process.BeginErrorReadLine();
     }
 
-    static Process Launch(params string[] args)
+    static Process Launch(params string[] args) => Launch(ExePath, args);
+
+    static Process Launch(string exe, string[] args)
     {
-        var info = new ProcessStartInfo(ExePath)
+        var info = new ProcessStartInfo(exe)
         {
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -112,10 +114,19 @@ sealed class FpsMonitor : IDisposable
     {
         if (_process == null) return;
         // Killing PresentMon alone would leave its trace session running.
-        using (var stop = Launch("--terminate_existing_session")) stop.WaitForExit(3000);
+        StopSession(AppContext.BaseDirectory);
         if (!_process.WaitForExit(2000)) _process.Kill();
         _process.Dispose();
         _process = null;
+    }
+
+    /// <summary>Ends the trace session, using the PresentMon in <paramref name="folder"/> if there is one.</summary>
+    public static void StopSession(string folder)
+    {
+        var exe = Path.Combine(folder, "PresentMon.exe");
+        if (!Environment.IsPrivilegedProcess || !File.Exists(exe)) return;
+        using var stop = Launch(exe, ["--terminate_existing_session"]);
+        stop.WaitForExit(3000);
     }
 
     public static void SelfTest()

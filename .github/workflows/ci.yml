@@ -44,10 +44,13 @@ jobs:
           Invoke-WebRequest https://raw.githubusercontent.com/GameTechDev/PresentMon/v2.6.1/LICENSE.txt -OutFile publish/PresentMon-LICENSE.txt
           Copy-Item README.md publish
           Compress-Archive publish/* "GameAssist-$env:VERSION-win-x64.zip"
+          dotnet publish GameAssist.csproj -c Release -r win-x64 --self-contained false -p:Version=$env:VERSION -p:PublishSingleFile=true "-p:Payload=$PWD/GameAssist-$env:VERSION-win-x64.zip" -o setup
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item setup/GameAssist.exe "GameAssist-$env:VERSION-Setup.exe"
 
       - name: Release
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v$env:VERSION" "GameAssist-$env:VERSION-win-x64.zip" --target $env:GITHUB_SHA --title "GameAssist $env:VERSION" --generate-notes
+        run: gh release create "v$env:VERSION" "GameAssist-$env:VERSION-win-x64.zip" "GameAssist-$env:VERSION-Setup.exe" --target $env:GITHUB_SHA --title "GameAssist $env:VERSION" --generate-notes

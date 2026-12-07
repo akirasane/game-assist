@@ -6,8 +6,11 @@ Nothing is injected into games.
 ## Install
 
 1. Install the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) (x64).
-2. Download the zip from the latest release and unzip it into `C:\Program Files\GameAssist`.
-3. Run `GameAssist.exe` and approve the admin prompt (needed to read frame events).
+2. Download `GameAssist-<version>-Setup.exe` from the latest release and run it. It is not code-signed, so
+   Windows SmartScreen warns first: choose "More info", then "Run anyway".
+3. Start GameAssist from the Start menu and approve the admin prompt (needed to read frame events).
+
+Uninstall from Windows "Installed apps". Your settings in `%APPDATA%\GameAssist` are kept.
 
 ## Use
 

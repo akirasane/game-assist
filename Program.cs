@@ -5,8 +5,21 @@ if (args.Contains("--selftest"))
     FpsMonitor.SelfTest();
     GameDetector.SelfTest();
     Updater.SelfTest();
-    Renderer.SelfTest(args.SkipWhile(a => a != "--selftest").ElementAtOrDefault(1)); // optional preview .png
+    var preview = args.SkipWhile(a => a != "--selftest").ElementAtOrDefault(1); // optional preview .png
+    Renderer.SelfTest(preview);
+    ApplicationConfiguration.Initialize();
+    SetupForm.SelfTest(preview);
     Console.WriteLine("self-test passed");
+    return;
+}
+
+var uninstall = args.Contains("--uninstall");
+if (uninstall || Setup.HasPayload)
+{
+    ApplicationConfiguration.Initialize();
+    var window = new SetupForm(uninstall);
+    Application.Run(window);
+    if (window.Removed) Setup.DeleteFolderAfterExit();
     return;
 }
 

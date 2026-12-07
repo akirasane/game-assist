@@ -431,7 +431,7 @@ sealed class Overlay : Form
         return parent;
     }
 
-    static bool Schtasks(params string[] args)
+    public static bool Schtasks(params string[] args)
     {
         var info = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "schtasks.exe"))
             { UseShellExecute = false, CreateNoWindow = true };
