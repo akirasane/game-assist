@@ -27,6 +27,8 @@ Optional: install the PawnIO driver (pawnio.eu) to get CPU temperature.
 
 ## 2026-12-07 — GitHub repo, CI and automatic releases
 
-- [ ] README, .gitignore, workflow
-- [ ] Create private repo, commit, push
-- [ ] CI run passes and release is published
+- [x] README, .gitignore, workflow
+- [x] Create private repo, commit, push
+- [x] CI run passes and release is published
+
+Still open: check live FPS in a real game with the new overlay (needs admin).
